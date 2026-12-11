@@ -8,7 +8,8 @@ Repository: https://github.com/CHbobray/go-duckdb-movie-manager.git
 This project explores how Python and Go can work together through DuckDB. Python reads four IMDb CSV files into Polars DataFrames and stores them in a relational database. Go provides a command-line application for searching movies, comparing genre ratings, finding cast members, and managing a personal collection.
 
 ## Repository organization
-- `data/`: location for the four course-provided CSV files (not included; see Setup)
+- `movies.duckdb`: DuckDB database already loaded with all four IMDb tables and an empty collection table
+- `data/`: location for the four course-provided CSV files, needed only to rebuild the database (see Setup)
 - `schema.sql`: relational schema and constraints
 - `load_data.py`: Python/Polars database loader
 - `requirements.txt`: Python dependencies
@@ -32,14 +33,16 @@ git clone https://github.com/CHbobray/go-duckdb-movie-manager.git
 cd go-duckdb-movie-manager
 ```
 
-The four CSV files are not included in this repository. They are course-provided IMDb data, and I have not confirmed permission to redistribute them. Download them from the MSDS 431 assignment page and place them in `data/`:
+The repository includes `movies.duckdb`, already loaded with 11,502 movies, 130,002 actors, 18,548 genres and 203,027 roles, so the application runs right after cloning. You do not need the CSV files or the Python loader unless you want to rebuild the database.
+
+The four source CSV files are not included. To rebuild the database, download them from the MSDS 431 assignment page and place them in `data/`:
 
 - `aan520_w5a_movies2000After.csv`
 - `aan520_w5a_actors2000After.csv`
 - `aan520_w5a_genres2000After.csv`
 - `aan520_w5a_roles2000After.csv`
 
-The files are edited subsets of the Northwestern University IMDb archive listed under References. `.gitignore` excludes `data/*.csv`, so the files are not committed again by accident. If any file is missing, `load_data.py` stops before creating the database and lists the missing files. When all four are present, the loader reports 11,502 movies, 130,002 actors, 18,548 genres and 203,027 roles.
+The files are edited subsets of the Northwestern University IMDb archive listed under References. `.gitignore` excludes `data/*.csv`, so the files are not committed again by accident. If any file is missing, `load_data.py` stops before creating the database and lists the missing files. When all four are present, the loader reports the same row counts as the included database.
 
 ### Windows compiler setup
 
@@ -65,14 +68,22 @@ These settings apply to the current PowerShell session. Adjust the search direct
 From the repository root:
 
 ```powershell
-python -m pip install -r requirements.txt
-python load_data.py
 go mod tidy
 go test -v ./...
 go run .
 ```
 
-The loader creates `movies.duckdb` and refuses to overwrite an existing database to protect collection entries. Skip the loader if a valid database already exists. Back up any database before rebuilding it. Close other database connections before starting the application.
+`go run .` opens the included `movies.duckdb`. The tests use their own in-memory synthetic data and do not need the database.
+
+To rebuild the database from the CSV files instead, install the Python dependencies, move or delete the existing `movies.duckdb`, and run the loader:
+
+```powershell
+python -m pip install -r requirements.txt
+Move-Item movies.duckdb movies-backup.duckdb
+python load_data.py
+```
+
+The loader refuses to overwrite an existing database so that collection entries are not lost by accident. Close other database connections before starting the application.
 
 ### Menu instructions
 

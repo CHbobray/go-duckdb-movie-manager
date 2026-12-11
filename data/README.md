@@ -1,3 +1,3 @@
 # Data files
 
-Place the four course-provided CSV files here. They are not included in this repository; see the Setup section of the main README.
+The repository already includes `movies.duckdb`, so these files are only needed to rebuild the database. To rebuild, place the four course-provided CSV files here; see the Setup section of the main README.
